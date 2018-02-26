@@ -1,242 +1,262 @@
 ```
-CREATE SCHEMA IF NOT EXISTS `linker` DEFAULT CHARACTER SET utf8 ;
-USE `linker` ;
+-- mysql workbench forward engineering
+
+set @old_unique_checks=@@unique_checks, unique_checks=0;
+set @old_foreign_key_checks=@@foreign_key_checks, foreign_key_checks=0;
+set @old_sql_mode=@@sql_mode, sql_mode='traditional,allow_invalid_dates';
 
 -- -----------------------------------------------------
--- Table `linker`.`PCL_STATUS`
+-- schema mydb
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`PCL_STATUS` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT,
-  `CODE` CHAR(5) NOT NULL,
-  PRIMARY KEY (`ID`))
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8
-COMMENT = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)';
-
+-- -----------------------------------------------------
+-- schema linker
+-- -----------------------------------------------------
 
 -- -----------------------------------------------------
--- Table `linker`.`TEAM`
+-- schema linker
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`TEAM` (
-  `ID` INT(11) NOT NULL,
-  `NAME` VARCHAR(20) NOT NULL COMMENT '팀 이름',
-  `CDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP COMMENT '팀 생성날짜',
-  PRIMARY KEY (`ID`))
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8
-COMMENT = '팀 테이블';
-
+create schema if not exists `linker` default character set utf8 ;
+use `linker` ;
 
 -- -----------------------------------------------------
--- Table `linker`.`USER`
+-- table `linker`.`pcl_status`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`USER` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT COMMENT '회원 아이디',
-  `EMAIL` VARCHAR(30) NOT NULL COMMENT '회원 이메일',
-  `PASSWORD` CHAR(20) NOT NULL COMMENT '회원 비밀번호',
-  `NICKNAME` CHAR(15) NOT NULL COMMENT '회원 닉네임',
-  `CDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP COMMENT '회원 가입 날짜',
-  `PROFILE` VARCHAR(100) NULL DEFAULT NULL COMMENT '회원 사진 프로필 경로',
-  `UDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '회원정보 수정 날짜',
-  `GOOGLE` VARCHAR(45) NULL DEFAULT NULL COMMENT '회원 소셜 로그인',
-  `DDATE` TIMESTAMP NULL DEFAULT NULL,
-  `STATUS` TINYINT(4) NOT NULL DEFAULT '0' COMMENT '0번 : 인증 대기\n1번 : 인증완료\n2번 : 탈퇴 ',
-  PRIMARY KEY (`ID`),
-  UNIQUE INDEX `U_EMAIL_UNIQUE` (`EMAIL` ASC),
-  UNIQUE INDEX `U_NICKNAME_UNIQUE` (`NICKNAME` ASC))
-ENGINE = InnoDB
-AUTO_INCREMENT = 4
-DEFAULT CHARACTER SET = utf8
-COMMENT = '회원 테이블';
+create table if not exists `linker`.`pcl_status` (
+  `id` int(11) not null auto_increment,
+  `code` char(5) not null,
+  primary key (`id`))
+engine = innodb
+auto_increment = 4
+default character set = utf8
+comment = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)';
 
 
 -- -----------------------------------------------------
--- Table `linker`.`PROJECT`
+-- table `linker`.`team`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`PROJECT` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT COMMENT '프로젝트 아이디',
-  `TITLE` VARCHAR(20) NOT NULL COMMENT '프로젝트 제목',
-  `U_ID` INT(11) NOT NULL COMMENT '프로젝트를 생성한 사람(생성자)',
-  `CDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-  `T_ID` INT(11) NOT NULL COMMENT '소속된 팀',
-  `PS_ID` INT(11) NOT NULL COMMENT '상태코드',
-  PRIMARY KEY (`ID`),
-  INDEX `fk_PROJECT_USER1_idx` (`U_ID` ASC),
-  INDEX `fk_PROJECT_TEAM1_idx` (`T_ID` ASC),
-  INDEX `fk_PROJECT_PCL_STATUS1_idx` (`PS_ID` ASC),
-  CONSTRAINT `fk_PROJECT_PCL_STATUS1`
-    FOREIGN KEY (`PS_ID`)
-    REFERENCES `linker`.`PCL_STATUS` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_PROJECT_TEAM1`
-    FOREIGN KEY (`T_ID`)
-    REFERENCES `linker`.`TEAM` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_PROJECT_USER1`
-    FOREIGN KEY (`U_ID`)
-    REFERENCES `linker`.`USER` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+create table if not exists `linker`.`team` (
+  `id` int(11) not null auto_increment,
+  `name` varchar(20) not null comment '팀 이름',
+  `cdate` timestamp null default current_timestamp comment '팀 생성날짜',
+  primary key (`id`))
+engine = innodb
+default character set = utf8
+comment = '팀 테이블';
 
 
 -- -----------------------------------------------------
--- Table `linker`.`CARDLIST`
+-- table `linker`.`user`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`CARDLIST` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT COMMENT '카드 리스트 아이디',
-  `P_ID` INT(11) NOT NULL COMMENT '소속된 프로젝트',
-  `U_ID` INT(11) NOT NULL COMMENT '카드리스트 생성한 사람\n',
-  `TITLE` VARCHAR(20) NOT NULL COMMENT '카드리스트 제목',
-  `CDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP COMMENT '카드 생성 시간',
-  `UDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '카드 리스트 업데이트 시간',
-  `PS_ID` INT(11) NOT NULL,
-  PRIMARY KEY (`ID`),
-  INDEX `fk_CARDLIST_PROJECT1_idx` (`P_ID` ASC),
-  INDEX `fk_CARDLIST_USER1_idx` (`U_ID` ASC),
-  INDEX `fk_CARDLIST_PCL_STATUS1_idx` (`PS_ID` ASC),
-  CONSTRAINT `fk_CARDLIST_PCL_STATUS1`
-    FOREIGN KEY (`PS_ID`)
-    REFERENCES `linker`.`PCL_STATUS` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_CARDLIST_PROJECT1`
-    FOREIGN KEY (`P_ID`)
-    REFERENCES `linker`.`PROJECT` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_CARDLIST_USER1`
-    FOREIGN KEY (`U_ID`)
-    REFERENCES `linker`.`USER` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8
-COMMENT = '카드 리스트';
+create table if not exists `linker`.`user` (
+  `id` int(11) not null auto_increment comment '회원 아이디',
+  `email` varchar(30) not null comment '회원 이메일',
+  `password` char(20) not null comment '회원 비밀번호',
+  `nickname` char(15) not null comment '회원 닉네임',
+  `cdate` timestamp null default current_timestamp comment '회원 가입 날짜',
+  `profile` varchar(100) null default null comment '회원 사진 프로필 경로',
+  `udate` timestamp null default current_timestamp on update current_timestamp comment '회원정보 수정 날짜',
+  `google` varchar(45) null default null comment '회원 소셜 로그인',
+  `ddate` timestamp null default null,
+  `status` tinyint(4) not null default '0' comment '0번 : 인증 대기\n1번 : 인증완료\n2번 : 탈퇴 ',
+  primary key (`id`),
+  unique index `u_email_unique` (`email` asc),
+  unique index `u_nickname_unique` (`nickname` asc))
+engine = innodb
+default character set = utf8
+comment = '회원 테이블';
 
 
 -- -----------------------------------------------------
--- Table `linker`.`CARD`
+-- table `linker`.`project`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`CARD` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT COMMENT '카드 아이디',
-  `U_ID` INT(11) NOT NULL COMMENT '카드 생성한 사람',
-  `TITLE` VARCHAR(20) NOT NULL COMMENT '카드 제목',
-  `CONTENT` TEXT NULL DEFAULT NULL COMMENT '카드 내용',
-  `CDATE` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '카드 생성 시간\n',
-  `UDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '카드 수정 시간\n',
-  `DDATE` TIMESTAMP NULL DEFAULT NULL COMMENT '카드 가리기 시간',
-  `CL_ID` INT(11) NOT NULL COMMENT '카드가 속한 카드리스트',
-  `PS_ID` INT(11) NOT NULL,
-  PRIMARY KEY (`ID`),
-  INDEX `fk_CARD_USER1_idx` (`U_ID` ASC),
-  INDEX `fk_CARD_CARDLIST1_idx` (`CL_ID` ASC),
-  INDEX `fk_CARD_PCL_STATUS1_idx` (`PS_ID` ASC),
-  CONSTRAINT `fk_CARD_CARDLIST1`
-    FOREIGN KEY (`CL_ID`)
-    REFERENCES `linker`.`CARDLIST` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_CARD_PCL_STATUS1`
-    FOREIGN KEY (`PS_ID`)
-    REFERENCES `linker`.`PCL_STATUS` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_CARD_USER1`
-    FOREIGN KEY (`U_ID`)
-    REFERENCES `linker`.`USER` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+create table if not exists `linker`.`project` (
+  `id` int(11) not null auto_increment comment '프로젝트 아이디',
+  `title` varchar(20) not null comment '프로젝트 제목',
+  `u_id` int(11) not null comment '프로젝트를 생성한 사람(생성자)',
+  `cdate` timestamp null default current_timestamp,
+  `t_id` int(11) not null comment '소속된 팀',
+  `ps_id` int(11) not null comment '상태코드',
+  primary key (`id`),
+  index `fk_project_user1_idx` (`u_id` asc),
+  index `fk_project_team1_idx` (`t_id` asc),
+  index `fk_project_pcl_status1_idx` (`ps_id` asc),
+  constraint `fk_project_pcl_status1`
+    foreign key (`ps_id`)
+    references `linker`.`pcl_status` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_project_team1`
+    foreign key (`t_id`)
+    references `linker`.`team` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_project_user1`
+    foreign key (`u_id`)
+    references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8;
 
 
 -- -----------------------------------------------------
--- Table `linker`.`C_FILE`
+-- table `linker`.`cardlist`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`C_FILE` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT,
-  `FILE` VARCHAR(100) NOT NULL COMMENT '파일경로\n',
-  `MIME` CHAR(8) NOT NULL COMMENT '파일타입\n',
-  `C_ID` INT(11) NOT NULL,
-  PRIMARY KEY (`ID`),
-  INDEX `fk_C_FILE_CARD1_idx` (`C_ID` ASC),
-  CONSTRAINT `fk_C_FILE_CARD1`
-    FOREIGN KEY (`C_ID`)
-    REFERENCES `linker`.`CARD` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+create table if not exists `linker`.`cardlist` (
+  `id` int(11) not null auto_increment comment '카드 리스트 아이디',
+  `p_id` int(11) not null comment '소속된 프로젝트',
+  `u_id` int(11) not null comment '카드리스트 생성한 사람\n',
+  `title` varchar(20) not null comment '카드리스트 제목',
+  `cdate` timestamp null default current_timestamp comment '카드 생성 시간',
+  `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 리스트 업데이트 시간',
+  `ps_id` int(11) not null,
+  primary key (`id`),
+  index `fk_cardlist_project1_idx` (`p_id` asc),
+  index `fk_cardlist_user1_idx` (`u_id` asc),
+  index `fk_cardlist_pcl_status1_idx` (`ps_id` asc),
+  constraint `fk_cardlist_pcl_status1`
+    foreign key (`ps_id`)
+    references `linker`.`pcl_status` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_cardlist_project1`
+    foreign key (`p_id`)
+    references `linker`.`project` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_cardlist_user1`
+    foreign key (`u_id`)
+    references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8
+comment = '카드 리스트';
 
 
 -- -----------------------------------------------------
--- Table `linker`.`C_MANAGER`
+-- table `linker`.`card`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`C_MANAGER` (
-  `C_ID` INT(11) NOT NULL,
-  `U_ID` INT(11) NOT NULL,
-  `CDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`C_ID`, `U_ID`),
-  INDEX `fk_C_MANAGER_CARD1_idx` (`C_ID` ASC),
-  INDEX `fk_C_MANAGER_USER1_idx` (`U_ID` ASC),
-  CONSTRAINT `fk_C_MANAGER_CARD1`
-    FOREIGN KEY (`C_ID`)
-    REFERENCES `linker`.`CARD` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_C_MANAGER_USER1`
-    FOREIGN KEY (`U_ID`)
-    REFERENCES `linker`.`USER` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+create table if not exists `linker`.`card` (
+  `id` int(11) not null auto_increment comment '카드 아이디',
+  `u_id` int(11) not null comment '카드 생성한 사람',
+  `title` varchar(20) not null comment '카드 제목',
+  `content` text null default null comment '카드 내용',
+  `cdate` timestamp not null default current_timestamp comment '카드 생성 시간\n',
+  `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 수정 시간\n',
+  `ddate` timestamp null default null comment '카드 가리기 시간',
+  `cl_id` int(11) not null comment '카드가 속한 카드리스트',
+  `ps_id` int(11) not null,
+  primary key (`id`),
+  index `fk_card_user1_idx` (`u_id` asc),
+  index `fk_card_cardlist1_idx` (`cl_id` asc),
+  index `fk_card_pcl_status1_idx` (`ps_id` asc),
+  constraint `fk_card_cardlist1`
+    foreign key (`cl_id`)
+    references `linker`.`cardlist` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_card_pcl_status1`
+    foreign key (`ps_id`)
+    references `linker`.`pcl_status` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_card_user1`
+    foreign key (`u_id`)
+    references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8;
 
 
 -- -----------------------------------------------------
--- Table `linker`.`HISTORY`
+-- table `linker`.`c_file`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`HISTORY` (
-  `ID` INT(11) NOT NULL AUTO_INCREMENT,
-  `CDATE` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP,
-  `CONTENT` VARCHAR(500) NOT NULL COMMENT '이력 내역',
-  `CODE` TINYINT(4) NULL DEFAULT NULL COMMENT '0:  TEAM_HAS_USER\n1: PROJECT\n2: CARDLIST\n3: CARD\n4: C_FILE\n',
-  `U_ID` INT(11) NOT NULL,
-  PRIMARY KEY (`ID`),
-  INDEX `fk_HISTORY_USER1_idx` (`U_ID` ASC),
-  CONSTRAINT `fk_HISTORY_USER1`
-    FOREIGN KEY (`U_ID`)
-    REFERENCES `linker`.`USER` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+create table if not exists `linker`.`c_file` (
+  `id` int(11) not null auto_increment,
+  `file` varchar(100) not null comment '파일경로\n',
+  `mime` char(8) not null comment '파일타입\n',
+  `c_id` int(11) not null,
+  primary key (`id`),
+  index `fk_c_file_card1_idx` (`c_id` asc),
+  constraint `fk_c_file_card1`
+    foreign key (`c_id`)
+    references `linker`.`card` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8;
 
 
 -- -----------------------------------------------------
--- Table `linker`.`TEAM_HAS_USER`
+-- table `linker`.`c_manager`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`TEAM_HAS_USER` (
-  `T_ID` INT(11) NOT NULL COMMENT '팀 아이디',
-  `U_ID` INT(11) NOT NULL COMMENT '회원 아이디',
-  `AUTH` TINYINT(4) NOT NULL COMMENT '0 번 : 소유자(팀을 생성한사람)\n1 번 : 관리자(소유자와 같은 권한을 가진 사람 단, 팀을 삭제할수 있는 권한은 없음, 회원 추방기능가능)\n2 번 : 팀원(카드에 관한 권한만 부여, 프로젝트 생성을 못함)',
-  PRIMARY KEY (`T_ID`, `U_ID`),
-  INDEX `fk_TEAM_has_USER_USER1_idx` (`U_ID` ASC),
-  INDEX `fk_TEAM_has_USER_TEAM_idx` (`T_ID` ASC),
-  CONSTRAINT `fk_TEAM_has_USER_TEAM`
-    FOREIGN KEY (`T_ID`)
-    REFERENCES `linker`.`TEAM` (`ID`)
-    ON DELETE CASCADE
-    ON UPDATE CASCADE,
-  CONSTRAINT `fk_TEAM_has_USER_USER1`
-    FOREIGN KEY (`U_ID`)
-    REFERENCES `linker`.`USER` (`ID`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION)
-ENGINE = InnoDB
-DEFAULT CHARACTER SET = utf8;
+create table if not exists `linker`.`c_manager` (
+  `c_id` int(11) not null,
+  `u_id` int(11) not null,
+  `cdate` timestamp null default current_timestamp,
+  primary key (`c_id`, `u_id`),
+  index `fk_c_manager_card1_idx` (`c_id` asc),
+  index `fk_c_manager_user1_idx` (`u_id` asc),
+  constraint `fk_c_manager_card1`
+    foreign key (`c_id`)
+    references `linker`.`card` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_c_manager_user1`
+    foreign key (`u_id`)
+    references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8;
+
+
+-- -----------------------------------------------------
+-- table `linker`.`history`
+-- -----------------------------------------------------
+create table if not exists `linker`.`history` (
+  `id` int(11) not null auto_increment,
+  `cdate` timestamp null default current_timestamp,
+  `content` varchar(500) not null comment '이력 내역',
+  `code` tinyint(4) null default null comment '0:  team_has_user\n1: project\n2: cardlist\n3: card\n4: c_file\n',
+  `u_id` int(11) not null,
+  primary key (`id`),
+  index `fk_history_user1_idx` (`u_id` asc),
+  constraint `fk_history_user1`
+    foreign key (`u_id`)
+    references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8;
+
+
+-- -----------------------------------------------------
+-- table `linker`.`team_has_user`
+-- -----------------------------------------------------
+create table if not exists `linker`.`team_has_user` (
+  `t_id` int(11) not null comment '팀 아이디',
+  `auth` tinyint(4) not null comment '0 번 : 소유자(팀을 생성한사람)\n1 번 : 관리자(소유자와 같은 권한을 가진 사람 단, 팀을 삭제할수 있는 권한은 없음, 회원 추방기능가능)\n2 번 : 팀원(카드에 관한 권한만 부여, 프로젝트 생성을 못함)',
+  `u_id` int(11) not null,
+  index `fk_team_has_user_team_idx` (`t_id` asc),
+  index `fk_team_has_user_user1_idx` (`u_id` asc),
+  constraint `fk_team_has_user_user1`
+    foreign key (`u_id`)
+    references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade,
+  constraint `fk_team_has_user_team`
+    foreign key (`t_id`)
+    references `linker`.`team` (`id`)
+    on delete cascade
+    on update cascade)
+engine = innodb
+default character set = utf8;
+
+
+set sql_mode=@old_sql_mode;
+set foreign_key_checks=@old_foreign_key_checks;
+set unique_checks=@old_unique_checks;
 ```
