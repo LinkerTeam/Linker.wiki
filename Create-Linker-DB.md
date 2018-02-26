@@ -256,6 +256,10 @@ engine = innodb
 default character set = utf8;
 
 
+ALTER TABLE `linker`.`pcl_status` 
+AUTO_INCREMENT = 1 ;
+
+
 set sql_mode=@old_sql_mode;
 set foreign_key_checks=@old_foreign_key_checks;
 set unique_checks=@old_unique_checks;
