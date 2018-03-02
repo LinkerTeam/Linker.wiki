@@ -263,4 +263,8 @@ AUTO_INCREMENT = 1 ;
 set sql_mode=@old_sql_mode;
 set foreign_key_checks=@old_foreign_key_checks;
 set unique_checks=@old_unique_checks;
+
+
+ALTER TABLE `linker`.`cardlist` 
+CHANGE COLUMN `ps_id` `ps_id` INT(11) NOT NULL DEFAULT 1 ;
 ```
