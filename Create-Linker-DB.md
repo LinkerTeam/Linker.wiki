@@ -263,27 +263,4 @@ AUTO_INCREMENT = 1 ;
 set sql_mode=@old_sql_mode;
 set foreign_key_checks=@old_foreign_key_checks;
 set unique_checks=@old_unique_checks;
-
-
-ALTER TABLE `linker`.`cardlist` 
-DROP FOREIGN KEY `fk_cardlist_pcl_status1`;
-ALTER TABLE `linker`.`cardlist` 
-CHANGE COLUMN `ps_id` `ps_id` INT(11) NOT NULL DEFAULT 1 ;
-ALTER TABLE `linker`.`cardlist` 
-ADD CONSTRAINT `fk_cardlist_pcl_status1`
-  FOREIGN KEY (`ps_id`)
-  REFERENCES `linker`.`pcl_status` (`id`)
-  ON DELETE NO ACTION
-  ON UPDATE NO ACTION;
-
-
-ALTER TABLE `linker`.`history` 
-ADD COLUMN `p_id` INT(11) NOT NULL AFTER `u_id`,
-ADD INDEX `fk_history_project_idx` (`p_id` ASC);
-ALTER TABLE `linker`.`history` 
-ADD CONSTRAINT `fk_history_project`
-  FOREIGN KEY (`p_id`)
-  REFERENCES `linker`.`project` (`id`)
-  ON DELETE NO ACTION
-  ON UPDATE NO ACTION;
 ```
