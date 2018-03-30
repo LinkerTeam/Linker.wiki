@@ -275,4 +275,15 @@ ADD CONSTRAINT `fk_cardlist_pcl_status1`
   REFERENCES `linker`.`pcl_status` (`id`)
   ON DELETE NO ACTION
   ON UPDATE NO ACTION;
+
+
+ALTER TABLE `linker`.`history` 
+ADD COLUMN `p_id` INT(11) NOT NULL AFTER `u_id`,
+ADD INDEX `fk_history_project_idx` (`p_id` ASC);
+ALTER TABLE `linker`.`history` 
+ADD CONSTRAINT `fk_history_project`
+  FOREIGN KEY (`p_id`)
+  REFERENCES `linker`.`project` (`id`)
+  ON DELETE NO ACTION
+  ON UPDATE NO ACTION;
 ```
