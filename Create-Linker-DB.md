@@ -263,4 +263,16 @@ AUTO_INCREMENT = 1 ;
 set sql_mode=@old_sql_mode;
 set foreign_key_checks=@old_foreign_key_checks;
 set unique_checks=@old_unique_checks;
+
+
+-- 카드리스트 상태 default값 추가
+ALTER TABLE cardlist
+ALTER ps_id SET DEFAULT '1';
+-- 카드 상태 default값 추가
+ALTER TABLE card
+ALTER ps_id SET DEFAULT '1';
+-- pcl_status테이블에 comment추가
+ALTER TABLE `linker`.`pcl_status` 
+COMMENT = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)\n4: 완전숨기기(카드리스트에 종속되는 카드)';
+
 ```
