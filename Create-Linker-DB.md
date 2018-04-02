@@ -237,24 +237,16 @@ default character set = utf8;
 -- -----------------------------------------------------
 -- table `linker`.`team_has_user`
 -- -----------------------------------------------------
-create table if not exists `linker`.`team_has_user` (
-  `t_id` int(11) not null comment '팀 아이디',
-  `auth` tinyint(4) not null comment '0 번 : 소유자(팀을 생성한사람)\n1 번 : 관리자(소유자와 같은 권한을 가진 사람 단, 팀을 삭제할수 있는 권한은 없음, 회원 추방기능가능)\n2 번 : 팀원(카드에 관한 권한만 부여, 프로젝트 생성을 못함)',
-  `u_id` int(11) not null,
-  index `fk_team_has_user_team_idx` (`t_id` asc),
-  index `fk_team_has_user_user1_idx` (`u_id` asc),
-  constraint `fk_team_has_user_user1`
-    foreign key (`u_id`)
-    references `linker`.`user` (`id`)
-    on delete cascade
-    on update cascade,
-  constraint `fk_team_has_user_team`
-    foreign key (`t_id`)
-    references `linker`.`team` (`id`)
-    on delete cascade
-    on update cascade)
-engine = innodb
-default character set = utf8;
+CREATE TABLE `team_has_user` (
+  `t_id` int(11) NOT NULL COMMENT '팀 아이디',
+  `auth` tinyint(4) NOT NULL DEFAULT '2' COMMENT '0 번 : 소유자(팀을 생성한사람)\n1 번 : 관리자(소유자와 같은 권한을 가진 사람 단, 팀을 삭제할수 있는 권한은 없음, 회원 추방기능가능)\n2 번 : 팀원(카드에 관한 권한만 부여, 프로젝트 생성을 못함)',
+  `u_id` int(11) NOT NULL,
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '멤버 초대 인증 상태\n\n0번 : 인증 대기\n1번 : 인증완료',
+  KEY `fk_team_has_user_team_idx` (`t_id`),
+  KEY `fk_team_has_user_user1_idx` (`u_id`),
+  CONSTRAINT `fk_team_has_user_team` FOREIGN KEY (`t_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_team_has_user_user1` FOREIGN KEY (`u_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
 
 
 ALTER TABLE `linker`.`pcl_status` 
