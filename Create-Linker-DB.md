@@ -47,23 +47,24 @@ comment = '팀 테이블';
 -- -----------------------------------------------------
 -- table `linker`.`user`
 -- -----------------------------------------------------
-create table if not exists `linker`.`user` (
-  `id` int(11) not null auto_increment comment '회원 아이디',
-  `email` varchar(30) not null comment '회원 이메일',
-  `password` char(20) not null comment '회원 비밀번호',
-  `nickname` char(15) not null comment '회원 닉네임',
-  `cdate` timestamp null default current_timestamp comment '회원 가입 날짜',
-  `profile` varchar(100) null default null comment '회원 사진 프로필 경로',
-  `udate` timestamp null default current_timestamp on update current_timestamp comment '회원정보 수정 날짜',
-  `google` varchar(45) null default null comment '회원 소셜 로그인',
-  `ddate` timestamp null default null,
-  `status` tinyint(4) not null default '0' comment '0번 : 인증 대기\n1번 : 인증완료\n2번 : 탈퇴 ',
-  primary key (`id`),
-  unique index `u_email_unique` (`email` asc),
-  unique index `u_nickname_unique` (`nickname` asc))
-engine = innodb
-default character set = utf8
-comment = '회원 테이블';
+CREATE TABLE `user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '회원 아이디',
+  `email` varchar(30) NOT NULL COMMENT '회원 이메일',
+  `password` char(100) DEFAULT NULL COMMENT '회원 비밀번호\n구글 로그인시 널값으로 넣어준다. 구글로그인시에는 password가 필요없음으로 not null 체크 뻄\n시큐리티 떄문에 char100으로 넣어줌',
+  `nickname` char(15) NOT NULL COMMENT '회원 닉네임',
+  `cdate` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '회원 가입 날짜',
+  `profile` varchar(300) DEFAULT NULL COMMENT '회원 사진 프로필 경로\n\n*성은\n프로필 사진업로드시 이름이 길면 오류나기떄문에 늘려줌 varchar(100) -> varchar(300)',
+  `udate` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '회원정보 수정 날짜\nCURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP 사용으로 update시 시간이 들어감',
+  `google` tinyint(1) DEFAULT '0' COMMENT '회원 소셜 로그인\n구글 회원 가입시 1로 체크함\n로컬가입시 0으로 체크함',
+  `ddate` timestamp NULL DEFAULT NULL COMMENT '탈퇴한 시간',
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0번 : 인증 대기\n1번 : 인증완료\n2번 : 탈퇴 ',
+  `sessionkey` varchar(50) NOT NULL DEFAULT 'none' COMMENT '자동 로그인시 이키를 가지고 cookie에서 세션값과 비교',
+  `sessionlimit` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '세션 종료 시간을 정해둔다 7일간 세션을 저장',
+  `authCode` varchar(60) DEFAULT NULL COMMENT '메일 인증 코드 ',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `u_email_unique` (`email`),
+  UNIQUE KEY `u_nickname_unique` (`nickname`)
+) ENGINE=InnoDB AUTO_INCREMENT=268 DEFAULT CHARSET=utf8 COMMENT='회원 테이블'
 
 
 -- -----------------------------------------------------
