@@ -28,7 +28,7 @@ create table if not exists `linker`.`pcl_status` (
 engine = innodb
 auto_increment = 4
 default character set = utf8
-comment = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)';
+COMMENT = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)\n4: 완전숨기기(카드리스트에 종속되는 카드)';
 
 
 -- -----------------------------------------------------
@@ -110,7 +110,7 @@ create table if not exists `linker`.`cardlist` (
   `title` varchar(20) not null comment '카드리스트 제목',
   `cdate` timestamp null default current_timestamp comment '카드 생성 시간',
   `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 리스트 업데이트 시간',
-  `ps_id` int(11) not null,
+  `ps_id` int(11) not null default '1',
   primary key (`id`),
   index `fk_cardlist_project1_idx` (`p_id` asc),
   index `fk_cardlist_user1_idx` (`u_id` asc),
@@ -145,9 +145,8 @@ create table if not exists `linker`.`card` (
   `content` text null default null comment '카드 내용',
   `cdate` timestamp not null default current_timestamp comment '카드 생성 시간\n',
   `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 수정 시간\n',
-  `ddate` timestamp null default null comment '카드 가리기 시간',
   `cl_id` int(11) not null comment '카드가 속한 카드리스트',
-  `ps_id` int(11) not null,
+  `ps_id` int(11) not null default '1',
   primary key (`id`),
   index `fk_card_user1_idx` (`u_id` asc),
   index `fk_card_cardlist1_idx` (`cl_id` asc),
@@ -257,21 +256,5 @@ set sql_mode=@old_sql_mode;
 set foreign_key_checks=@old_foreign_key_checks;
 set unique_checks=@old_unique_checks;
 
-
--- 카드리스트 상태 default값 추가
-ALTER TABLE cardlist
-ALTER ps_id SET DEFAULT '1';
-
--- 카드 상태 default값 추가
-ALTER TABLE card
-ALTER ps_id SET DEFAULT '1';
-
--- pcl_status테이블에 comment추가
-ALTER TABLE `linker`.`pcl_status` 
-COMMENT = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)\n4: 완전숨기기(카드리스트에 종속되는 카드)';
-
--- 카드 ddate컬럼 삭제
-ALTER TABLE `linker`.`card` 
-DROP COLUMN `ddate`;
 
 ```
