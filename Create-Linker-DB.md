@@ -173,26 +173,28 @@ default character set = utf8;
 -- -----------------------------------------------------
 -- table `linker`.`c_reply`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `linker`.`c_reply` (
-  `id` INT(11) NOT NULL AUTO_INCREMENT,
-  `u_id` INT(11) NOT NULL,
-  `c_id` INT(11) NOT NULL,
-  `content` TEXT NOT NULL,
-  `cdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `udate` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+CREATE TABLE `c_reply` (
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '댓글 아이디',
+  `u_id` int(11) NOT NULL COMMENT '작성자',
+  `c_id` int(11) NOT NULL COMMENT '소속된 카드',
+  `content` text NOT NULL COMMENT '댓글 내용',
+  `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '작성일',
+  `udate` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일',
   PRIMARY KEY (`id`),
-  INDEX `fk_c_reply_user1_idx` (`u_id` ASC),
-  INDEX `fk_c_reply_card1_idx` (`c_id` ASC),
-  CONSTRAINT `fk_c_reply_user1`
-    FOREIGN KEY (`u_id`)
-    REFERENCES `linker`.`user` (`id`)
-    ON DELETE NO ACTION
+  KEY `fk_c_reply_user1_idx` (`u_id`),
+  KEY `fk_c_reply_card1_idx` (`c_id`),
+  CONSTRAINT `fk_c_reply_card1` 
+    FOREIGN KEY (`c_id`) 
+    REFERENCES `card` (`id`) 
+    ON DELETE NO ACTION 
     ON UPDATE NO ACTION,
-  CONSTRAINT `fk_c_reply_card1`
-    FOREIGN KEY (`c_id`)
-    REFERENCES `linker`.`card` (`id`)
-    ON DELETE NO ACTION
-    ON UPDATE NO ACTION);
+  CONSTRAINT `fk_c_reply_user1` 
+    FOREIGN KEY (`u_id`) 
+    REFERENCES `user` (`id`) 
+    ON DELETE NO ACTION 
+    ON UPDATE NO ACTION) 
+ENGINE=InnoDB 
+default character set = utf8;
 
 
 -- -----------------------------------------------------
