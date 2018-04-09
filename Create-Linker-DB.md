@@ -171,6 +171,31 @@ default character set = utf8;
 
 
 -- -----------------------------------------------------
+-- table `linker`.`c_reply`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `linker`.`c_reply` (
+  `id` INT(11) NOT NULL AUTO_INCREMENT,
+  `u_id` INT(11) NOT NULL,
+  `c_id` INT(11) NOT NULL,
+  `content` TEXT NOT NULL,
+  `cdate` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `udate` TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  INDEX `fk_c_reply_user1_idx` (`u_id` ASC),
+  INDEX `fk_c_reply_card1_idx` (`c_id` ASC),
+  CONSTRAINT `fk_c_reply_user1`
+    FOREIGN KEY (`u_id`)
+    REFERENCES `linker`.`user` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION,
+  CONSTRAINT `fk_c_reply_card1`
+    FOREIGN KEY (`c_id`)
+    REFERENCES `linker`.`card` (`id`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION);
+
+
+-- -----------------------------------------------------
 -- table `linker`.`c_file`
 -- -----------------------------------------------------
 create table if not exists `linker`.`c_file` (
