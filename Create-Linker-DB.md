@@ -249,11 +249,25 @@ create table if not exists `linker`.`history` (
   `content` varchar(500) not null comment '이력 내역',
   `code` tinyint(4) null default null comment '0:  team_has_user\n1: project\n2: cardlist\n3: card\n4: c_file\n',
   `u_id` int(11) not null,
+  `p_id` int(11) not null comment '해당 프로젝트 아이디',
+  `c_id` int(11) null default null comment '해당 카드 아이디 (카드이력의 경우만)',
   primary key (`id`),
   index `fk_history_user1_idx` (`u_id` asc),
   constraint `fk_history_user1`
     foreign key (`u_id`)
     references `linker`.`user` (`id`)
+    on delete cascade
+    on update cascade,
+  index `fk_history_project1_idx` (`p_id` asc),
+  constraint `fk_history_project1`
+    foreign key (`p_id`)
+    references `linker`.`project` (`id`)
+    on delete cascade
+    on update cascade,
+   index `fk_history_card1_idx` (`c_id` asc),
+  constraint `fk_history_card1`
+    foreign key (`c_id`)
+    references `linker`.`card` (`id`)
     on delete cascade
     on update cascade)
 engine = innodb
