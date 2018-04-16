@@ -200,21 +200,21 @@ default character set = utf8;
 -- -----------------------------------------------------
 -- table `linker`.`c_file`
 -- -----------------------------------------------------
-create table if not exists `linker`.`c_file` (
-  `id` int(11) not null auto_increment,
-  `file` varchar(100) not null comment '파일경로\n',
-  `mime` char(8) not null comment '파일타입\n',
-  `c_id` int(11) not null,
-  primary key (`id`),
-  index `fk_c_file_card1_idx` (`c_id` asc),
-  constraint `fk_c_file_card1`
-    foreign key (`c_id`)
-    references `linker`.`card` (`id`)
-    on delete cascade
-    on update cascade)
-engine = innodb
-default character set = utf8;
-
+CREATE TABLE `c_file` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `file` varchar(100) NOT NULL COMMENT '파일경로\n',
+  `c_id` int(11) NOT NULL,
+  `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_c_file_card1_idx` (`c_id`),
+  CONSTRAINT `fk_c_file_card1` 
+    FOREIGN KEY (`c_id`) 
+    REFERENCES `card` (`id`) 
+    ON DELETE CASCADE 
+    ON UPDATE CASCADE) 
+  ENGINE=InnoDB 
+  AUTO_INCREMENT=29 
+  DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
 -- table `linker`.`c_manager`
