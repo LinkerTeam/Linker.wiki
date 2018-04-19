@@ -199,7 +199,7 @@ default character set = utf8;
 -- -----------------------------------------------------
 CREATE TABLE `c_file` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '첨부파일 고유id',
-  `file` varchar(100) NOT NULL COMMENT '파일경로\n',
+  `file` varchar(255) NOT NULL COMMENT '파일경로\n',
   `c_id` int(11) NOT NULL COMMENT '첨부파일이 업로드될 카드',
   `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '업로드 날짜',
   `size` int(8) DEFAULT NULL COMMENT '파일 크기',
