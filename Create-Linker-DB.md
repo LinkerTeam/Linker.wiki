@@ -21,15 +21,13 @@ use `linker` ;
 -- -----------------------------------------------------
 -- table `linker`.`pcl_status`
 -- -----------------------------------------------------
-create table if not exists `linker`.`pcl_status` (
-  `id` int(11) not null auto_increment,
-  `code` char(5) not null,
-  primary key (`id`))
-engine = innodb
-auto_increment = 4
-default character set = utf8
-COMMENT = '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)\n4: 완전숨기기(카드리스트에 종속되는 카드)';
-
+CREATE TABLE `pcl_status` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `code` char(5) NOT NULL,
+  PRIMARY KEY (`id`)) 
+ENGINE=InnoDB AUTO_INCREMENT=5 
+DEFAULT CHARSET=utf8 
+COMMENT='1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)';
 
 -- -----------------------------------------------------
 -- table `linker`.`team`
@@ -205,16 +203,14 @@ CREATE TABLE `c_file` (
   `file` varchar(100) NOT NULL COMMENT '파일경로\n',
   `c_id` int(11) NOT NULL,
   `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `size` int(8) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `fk_c_file_card1_idx` (`c_id`),
   CONSTRAINT `fk_c_file_card1` 
-    FOREIGN KEY (`c_id`) 
-    REFERENCES `card` (`id`) 
-    ON DELETE CASCADE 
-    ON UPDATE CASCADE) 
-  ENGINE=InnoDB 
-  AUTO_INCREMENT=29 
-  DEFAULT CHARSET=utf8;
+  FOREIGN KEY (`c_id`) 
+  REFERENCES `card` (`id`) ON DELETE CASCADE ON UPDATE CASCADE) 
+ENGINE=InnoDB AUTO_INCREMENT=79 
+DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
 -- table `linker`.`c_manager`
