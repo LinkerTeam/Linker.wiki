@@ -194,22 +194,21 @@ CREATE TABLE `c_reply` (
 ENGINE=InnoDB 
 default character set = utf8;
 
-
 -- -----------------------------------------------------
 -- table `linker`.`c_file`
 -- -----------------------------------------------------
 CREATE TABLE `c_file` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '첨부파일 고유id',
   `file` varchar(100) NOT NULL COMMENT '파일경로\n',
-  `c_id` int(11) NOT NULL,
-  `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `size` int(8) DEFAULT NULL,
+  `c_id` int(11) NOT NULL COMMENT '첨부파일이 업로드될 카드',
+  `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '업로드 날짜',
+  `size` int(8) DEFAULT NULL COMMENT '파일 크기',
   PRIMARY KEY (`id`),
   KEY `fk_c_file_card1_idx` (`c_id`),
   CONSTRAINT `fk_c_file_card1` 
   FOREIGN KEY (`c_id`) 
   REFERENCES `card` (`id`) ON DELETE CASCADE ON UPDATE CASCADE) 
-ENGINE=InnoDB AUTO_INCREMENT=79 
+ENGINE=InnoDB AUTO_INCREMENT=88 
 DEFAULT CHARSET=utf8;
 
 -- -----------------------------------------------------
