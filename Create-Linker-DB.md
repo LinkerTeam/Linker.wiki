@@ -51,7 +51,7 @@ CREATE TABLE `user` (
   `password` char(100) DEFAULT NULL COMMENT '회원 비밀번호\n구글 로그인시 널값으로 넣어준다. 구글로그인시에는 password가 필요없음으로 not null 체크 뻄\n시큐리티 떄문에 char100으로 넣어줌',
   `nickname` char(15) NOT NULL COMMENT '회원 닉네임',
   `cdate` timestamp NULL DEFAULT CURRENT_TIMESTAMP COMMENT '회원 가입 날짜',
-  `profile` varchar(300) DEFAULT NULL COMMENT '회원 사진 프로필 경로\n\n*성은\n프로필 사진업로드시 이름이 길면 오류나기떄문에 늘려줌 varchar(100) -> varchar(300)',
+  `profile` varchar(300) NOT NULL DEFAULT '/default.gif' COMMENT '회원 사진 프로필 경로\n\n*성은\n프로필 사진업로드시 이름이 길면 오류나기떄문에 늘려줌 varchar(100) -> varchar(300)',
   `udate` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '회원정보 수정 날짜\nCURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP 사용으로 update시 시간이 들어감',
   `google` tinyint(1) DEFAULT '0' COMMENT '회원 소셜 로그인\n구글 회원 가입시 1로 체크함\n로컬가입시 0으로 체크함',
   `ddate` timestamp NULL DEFAULT NULL COMMENT '탈퇴한 시간',
