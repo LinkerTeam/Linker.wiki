@@ -211,29 +211,6 @@ CREATE TABLE `c_file` (
 ENGINE=InnoDB AUTO_INCREMENT=88 
 DEFAULT CHARSET=utf8;
 
--- -----------------------------------------------------
--- table `linker`.`c_manager`
--- -----------------------------------------------------
-create table if not exists `linker`.`c_manager` (
-  `c_id` int(11) not null,
-  `u_id` int(11) not null,
-  `cdate` timestamp null default current_timestamp,
-  primary key (`c_id`, `u_id`),
-  index `fk_c_manager_card1_idx` (`c_id` asc),
-  index `fk_c_manager_user1_idx` (`u_id` asc),
-  constraint `fk_c_manager_card1`
-    foreign key (`c_id`)
-    references `linker`.`card` (`id`)
-    on delete cascade
-    on update cascade,
-  constraint `fk_c_manager_user1`
-    foreign key (`u_id`)
-    references `linker`.`user` (`id`)
-    on delete cascade
-    on update cascade)
-engine = innodb
-default character set = utf8;
-
 
 -- -----------------------------------------------------
 -- table `linker`.`history`
