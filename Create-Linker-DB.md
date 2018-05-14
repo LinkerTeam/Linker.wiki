@@ -55,7 +55,7 @@ CREATE TABLE `user` (
   `udate` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '회원정보 수정 날짜\nCURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP 사용으로 update시 시간이 들어감',
   `google` tinyint(1) DEFAULT '0' COMMENT '회원 소셜 로그인\n구글 회원 가입시 1로 체크함\n로컬가입시 0으로 체크함',
   `ddate` timestamp NULL DEFAULT NULL COMMENT '탈퇴한 시간',
-  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0번 : 인증 대기\n1번 : 인증완료\n2번 : 탈퇴 ',
+  `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '0번 : 인증 대기\n1번 : 인증완료\n2번 : 탈퇴 \n3번 : 관리자',
   `sessionkey` varchar(50) NOT NULL DEFAULT 'none' COMMENT '자동 로그인시 이키를 가지고 cookie에서 세션값과 비교',
   `sessionlimit` timestamp NOT NULL DEFAULT '0000-00-00 00:00:00' COMMENT '세션 종료 시간을 정해둔다 7일간 세션을 저장',
   `authCode` varchar(60) DEFAULT NULL COMMENT '메일 인증 코드 ',
