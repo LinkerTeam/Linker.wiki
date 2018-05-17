@@ -195,26 +195,15 @@ create table if not exists `linker`.`history` (
   `before` varchar(45) default null comment '변경 전의 값을 입력',
   `after` varchar(45) default null comment '변경 후의 값을 입력',
   `u_id` int(11) not null comment '데이터를 변경한 유저id',
-  `data_id` int(11) not null comment '각 데이터의 고유의 id\nex)팀원-u_id\n프로젝트',
-  `p_id` int(11) not null comment '해당 프로젝트 아이디',
-  `c_id` int(11) null default null comment '해당 카드 아이디 (카드이력의 경우만)',
+  `data_id` int(11) not null comment '각 데이터의 고유의 id\nex)팀원-u_id\n프로젝트-p_id\n카드리스트-cl_id',
+  `t_id` int(11) default null comment 't_id 참조할 때만 이용(이력시에는 해당 컬럼은 사용x)',
+  `p_id` int(11) default null comment 'p_id 참조할 때만 이용',
+  `cl_id` int(11) default null comment 'cl_id 참조할 때만 이용',
   primary key (`id`),
   index `fk_history_user1_idx` (`u_id` asc),
   constraint `fk_history_user1`
     foreign key (`u_id`)
     references `linker`.`user` (`id`)
-    on delete cascade
-    on update cascade,
-  index `fk_history_project1_idx` (`p_id` asc),
-  constraint `fk_history_project1`
-    foreign key (`p_id`)
-    references `linker`.`project` (`id`)
-    on delete cascade
-    on update cascade,
-   index `fk_history_card1_idx` (`c_id` asc),
-  constraint `fk_history_card1`
-    foreign key (`c_id`)
-    references `linker`.`card` (`id`)
     on delete cascade
     on update cascade)
 engine = innodb
@@ -226,7 +215,7 @@ default character set = utf8;
 -- -----------------------------------------------------
 CREATE TABLE `team_has_user` (
   `t_id` int(11) NOT NULL COMMENT '팀 아이디',
-  `auth` tinyint(4) NOT NULL DEFAULT '2' COMMENT '0 번 : 소유자(팀을 생성한사람)\n1 번 : 관리자(소유자와 같은 권한을 가진 사람 단, 팀을 삭제할수 있는 권한은 없음, 회원 추방기능가능)\n2 번 : 팀원(카드에 관한 권한만 부여, 프로젝트 생성을 못함)',
+  `auth` tinyint(4) NOT NULL DEFAULT '1' COMMENT '0 번 : 소유자(팀을 생성한사람)\n1 번 : 팀원(카드에 관한 권한만 부여, 프로젝트 생성을 못함)',
   `u_id` int(11) NOT NULL,
   `status` tinyint(4) NOT NULL DEFAULT '0' COMMENT '멤버 초대 인증 상태\n\n0번 : 인증 대기\n1번 : 인증완료',
   KEY `fk_team_has_user_team_idx` (`t_id`),
@@ -236,9 +225,47 @@ CREATE TABLE `team_has_user` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8
 
 
-ALTER TABLE `linker`.`pcl_status` 
-AUTO_INCREMENT = 1 ;
+-- -----------------------------------------------------
+-- table `linker`.`user_has_card`
+-- -----------------------------------------------------
+CREATE TABLE `user_has_card` (
+  `u_id` int(11) NOT NULL,
+  `c_id` int(11) NOT NULL,
+  `p_id` int(11) NOT NULL,
+  `t_id` int(11) NOT NULL,
+  `cl_id` int(11) NOT NULL,
+  `cdate` timestamp DEFAULT current_timestamp COMMENT '생성시간',
+  `status` varchar(45) NOT NULL DEFAULT '1' COMMENT '즐겨찾기 상태',
+  KEY `fk_user_has_card_card1_idx` (`c_id`),
+  KEY `fk_user_has_card_user1_idx` (`u_id`),
+  KEY `fk_user_has_card_project1_idx` (`p_id`),
+  KEY `fk_user_has_card_team1_idx` (`t_id`),
+  KEY `fk_user_has_card_cardlist1_idx` (`cl_id`),
+  CONSTRAINT `fk_user_has_card_card1` FOREIGN KEY (`c_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_user_has_card_user1` FOREIGN KEY (`u_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_user_has_card_project1` FOREIGN KEY (`p_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE 
+  CASCADE,
+  CONSTRAINT `fk_user_has_card_team1` FOREIGN KEY (`t_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_user_has_card_cardlist1` FOREIGN KEY (`cl_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE 
+  CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
 
+
+-- -----------------------------------------------------
+-- table `linker`.`user_has_project`
+-- -----------------------------------------------------
+CREATE TABLE `user_has_project` (
+  `u_id` int(11) NOT NULL,
+  `p_id` int(11) NOT NULL,
+  `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '즐겨 찾기시간',
+  `status` int(11) DEFAULT '1' COMMENT '즐겨찾기 상태\n1일경우 즐겨찾기 상태',
+  PRIMARY KEY (`u_id`,`p_id`),
+  KEY `id_idx` (`u_id`),
+  KEY `p_id_idx` (`p_id`),
+  CONSTRAINT `p_id` FOREIGN KEY (`p_id`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `u_id` FOREIGN KEY (`u_id`) REFERENCES `user` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8
+  
 
 set sql_mode=@old_sql_mode;
 set foreign_key_checks=@old_foreign_key_checks;
