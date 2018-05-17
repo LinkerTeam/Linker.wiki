@@ -19,23 +19,13 @@ create schema if not exists `linker` default character set utf8 ;
 use `linker` ;
 
 -- -----------------------------------------------------
--- table `linker`.`pcl_status`
--- -----------------------------------------------------
-CREATE TABLE `pcl_status` (
-  `id` int(11) NOT NULL AUTO_INCREMENT,
-  `code` char(5) NOT NULL,
-  PRIMARY KEY (`id`)) 
-ENGINE=InnoDB AUTO_INCREMENT=5 
-DEFAULT CHARSET=utf8 
-COMMENT='1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)';
-
--- -----------------------------------------------------
 -- table `linker`.`team`
 -- -----------------------------------------------------
 create table if not exists `linker`.`team` (
   `id` int(11) not null auto_increment,
   `name` varchar(20) not null comment '팀 이름',
   `cdate` timestamp null default current_timestamp comment '팀 생성날짜',
+  `status` tinyint(2) NOT NULL DEFAULT '0' COMMENT '팀의 상태 \n0: 진행중\n1: 삭제됨',
   primary key (`id`))
 engine = innodb
 default character set = utf8
@@ -62,7 +52,7 @@ CREATE TABLE `user` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `u_email_unique` (`email`),
   UNIQUE KEY `u_nickname_unique` (`nickname`)
-) ENGINE=InnoDB AUTO_INCREMENT=268 DEFAULT CHARSET=utf8 COMMENT='회원 테이블'
+) ENGINE=InnoDB AUTO_INCREMENT=268 DEFAULT CHARSET=utf8 COMMENT='회원 테이블';
 
 
 -- -----------------------------------------------------
@@ -74,16 +64,10 @@ create table if not exists `linker`.`project` (
   `u_id` int(11) not null comment '프로젝트를 생성한 사람(생성자)',
   `cdate` timestamp null default current_timestamp,
   `t_id` int(11) not null comment '소속된 팀',
-  `ps_id` int(11) not null comment '상태코드',
+  `ps_id` int(11) not null default '1' comment '상태코드\n1은 진행중\n2는 달성완료\n3은 가리기\n\n디폴트값으로 1 진행 처음 생성시에 진행중이니',
   primary key (`id`),
   index `fk_project_user1_idx` (`u_id` asc),
   index `fk_project_team1_idx` (`t_id` asc),
-  index `fk_project_pcl_status1_idx` (`ps_id` asc),
-  constraint `fk_project_pcl_status1`
-    foreign key (`ps_id`)
-    references `linker`.`pcl_status` (`id`)
-    on delete cascade
-    on update cascade,
   constraint `fk_project_team1`
     foreign key (`t_id`)
     references `linker`.`team` (`id`)
@@ -105,19 +89,13 @@ create table if not exists `linker`.`cardlist` (
   `id` int(11) not null auto_increment comment '카드 리스트 아이디',
   `p_id` int(11) not null comment '소속된 프로젝트',
   `u_id` int(11) not null comment '카드리스트 생성한 사람\n',
-  `title` varchar(20) not null comment '카드리스트 제목',
+  `title` varchar(20) default null comment '카드리스트 제목',
   `cdate` timestamp null default current_timestamp comment '카드 생성 시간',
   `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 리스트 업데이트 시간',
-  `ps_id` int(11) not null default '1',
+  `ps_id` int(11) not null default '1' comment '1: 진행\n2: 달성(완료)\n3: 가리기(숨기기)',
   primary key (`id`),
   index `fk_cardlist_project1_idx` (`p_id` asc),
   index `fk_cardlist_user1_idx` (`u_id` asc),
-  index `fk_cardlist_pcl_status1_idx` (`ps_id` asc),
-  constraint `fk_cardlist_pcl_status1`
-    foreign key (`ps_id`)
-    references `linker`.`pcl_status` (`id`)
-    on delete cascade
-    on update cascade,
   constraint `fk_cardlist_project1`
     foreign key (`p_id`)
     references `linker`.`project` (`id`)
@@ -140,23 +118,17 @@ create table if not exists `linker`.`card` (
   `id` int(11) not null auto_increment comment '카드 아이디',
   `u_id` int(11) not null comment '카드 생성한 사람',
   `title` varchar(20) not null comment '카드 제목',
-  `content` text null default null comment '카드 내용',
+  `content` text comment '카드 내용',
   `cdate` timestamp not null default current_timestamp comment '카드 생성 시간\n',
   `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 수정 시간\n',
   `cl_id` int(11) not null comment '카드가 속한 카드리스트',
-  `ps_id` int(11) not null default '1',
+  `ps_id` int(11) not null default '1' comment '1: 진행\n2: 보관함\n3: 휴지통,
   primary key (`id`),
   index `fk_card_user1_idx` (`u_id` asc),
   index `fk_card_cardlist1_idx` (`cl_id` asc),
-  index `fk_card_pcl_status1_idx` (`ps_id` asc),
   constraint `fk_card_cardlist1`
     foreign key (`cl_id`)
     references `linker`.`cardlist` (`id`)
-    on delete cascade
-    on update cascade,
-  constraint `fk_card_pcl_status1`
-    foreign key (`ps_id`)
-    references `linker`.`pcl_status` (`id`)
     on delete cascade
     on update cascade,
   constraint `fk_card_user1`
@@ -199,7 +171,7 @@ default character set = utf8;
 -- -----------------------------------------------------
 CREATE TABLE `c_file` (
   `id` int(11) NOT NULL AUTO_INCREMENT COMMENT '첨부파일 고유id',
-  `file` varchar(255) NOT NULL COMMENT '파일경로\n',
+  `file` varchar(500) NOT NULL COMMENT '파일경로\n',
   `c_id` int(11) NOT NULL COMMENT '첨부파일이 업로드될 카드',
   `cdate` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '업로드 날짜',
   `size` int(8) DEFAULT NULL COMMENT '파일 크기',
@@ -217,10 +189,13 @@ DEFAULT CHARSET=utf8;
 -- -----------------------------------------------------
 create table if not exists `linker`.`history` (
   `id` int(11) not null auto_increment,
+  `code` tinyint(2) not null comment '0:team(팀)\n1:team_has_user(팀원)\n2:project(프로젝트)\n3:cardlist(카드리스트)\n4:card(카드)\n5:c_file첨부파일)\n6:reply(댓글)',
+  `query` tinyint(2) not null comment '0:create\n1:update\n2:delete',
   `cdate` timestamp null default current_timestamp,
-  `content` varchar(500) not null comment '이력 내역',
-  `code` tinyint(4) null default null comment '0:  team_has_user\n1: project\n2: cardlist\n3: card\n4: c_file\n',
-  `u_id` int(11) not null,
+  `before` varchar(45) default null comment '변경 전의 값을 입력',
+  `after` varchar(45) default null comment '변경 후의 값을 입력',
+  `u_id` int(11) not null comment '데이터를 변경한 유저id',
+  `data_id` int(11) not null comment '각 데이터의 고유의 id\nex)팀원-u_id\n프로젝트',
   `p_id` int(11) not null comment '해당 프로젝트 아이디',
   `c_id` int(11) null default null comment '해당 카드 아이디 (카드이력의 경우만)',
   primary key (`id`),
