@@ -122,7 +122,7 @@ create table if not exists `linker`.`card` (
   `cdate` timestamp not null default current_timestamp comment '카드 생성 시간\n',
   `udate` timestamp null default current_timestamp on update current_timestamp comment '카드 수정 시간\n',
   `cl_id` int(11) not null comment '카드가 속한 카드리스트',
-  `ps_id` int(11) not null default '1' comment '1: 진행\n2: 보관함\n3: 휴지통,
+  `ps_id` int(11) not null default '1' comment '1: 진행\n2: 보관함\n3: 휴지통',
   primary key (`id`),
   index `fk_card_user1_idx` (`u_id` asc),
   index `fk_card_cardlist1_idx` (`cl_id` asc),
@@ -222,7 +222,7 @@ CREATE TABLE `team_has_user` (
   KEY `fk_team_has_user_user1_idx` (`u_id`),
   CONSTRAINT `fk_team_has_user_team` FOREIGN KEY (`t_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_team_has_user_user1` FOREIGN KEY (`u_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 
 -- -----------------------------------------------------
@@ -248,7 +248,7 @@ CREATE TABLE `user_has_card` (
   CONSTRAINT `fk_user_has_card_team1` FOREIGN KEY (`t_id`) REFERENCES `team` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_user_has_card_cardlist1` FOREIGN KEY (`cl_id`) REFERENCES `user` (`id`) ON DELETE CASCADE ON UPDATE 
   CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 
 -- -----------------------------------------------------
@@ -264,7 +264,7 @@ CREATE TABLE `user_has_project` (
   KEY `p_id_idx` (`p_id`),
   CONSTRAINT `p_id` FOREIGN KEY (`p_id`) REFERENCES `project` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `u_id` FOREIGN KEY (`u_id`) REFERENCES `user` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
   
 
 set sql_mode=@old_sql_mode;
